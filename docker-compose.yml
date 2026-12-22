@@ -1,0 +1,17 @@
+# Optional: run PostgreSQL locally with Docker in one command (`docker compose up -d`)
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: gully-xi-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: gully_xi
+    ports:
+      - "5432:5432"
+    volumes:
+      - gully_xi_pgdata:/var/lib/postgresql/data
+
+volumes:
+  gully_xi_pgdata:

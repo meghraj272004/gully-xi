@@ -1,0 +1,103 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  admin
+  viewer
+}
+
+enum PlayerRole {
+  batter
+  bowler
+  all_rounder @map("all-rounder")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         UserRole @default(viewer)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("users")
+}
+
+model Player {
+  id           String        @id @default(cuid())
+  name         String
+  nickname     String?
+  role         PlayerRole
+  photoUrl     String?       @map("photo_url")
+  active       Boolean       @default(true)
+  createdAt    DateTime      @default(now()) @map("created_at")
+  performances Performance[]
+
+  @@map("players")
+}
+
+model Season {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  startDate DateTime  @map("start_date") @db.Date
+  endDate   DateTime? @map("end_date") @db.Date
+  matches   Match[]
+
+  @@map("seasons")
+}
+
+model Match {
+  id            String        @id @default(cuid())
+  seasonId      String        @map("season_id")
+  date          DateTime      @db.Date
+  venue         String
+  opponent      String
+  result        String
+  opponentScore String?       @map("opponent_score")
+  oversLimit    Int?          @map("overs_limit")
+  detail        String?
+  season        Season        @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  performances  Performance[]
+
+  @@index([seasonId, date])
+  @@map("matches")
+}
+
+model Performance {
+  id           String  @id @default(cuid())
+  matchId      String  @map("match_id")
+  playerId     String  @map("player_id")
+  runs         Int     @default(0)
+  balls        Int     @default(0)
+  fours        Int     @default(0)
+  sixes        Int     @default(0)
+  wickets      Int     @default(0)
+  overs        Decimal @default(0) @db.Decimal(4, 1)
+  runsConceded Int     @default(0) @map("runs_conceded")
+  catches      Int     @default(0)
+  out          Boolean @default(false)
+
+  match  Match  @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId, playerId])
+  @@map("performances")
+}
+
+model GameScore {
+  id         String   @id @default(cuid())
+  playerName String   @map("player_name")
+  runs       Int
+  balls      Int
+  fours      Int      @default(0)
+  sixes      Int      @default(0)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([runs(sort: Desc), balls(sort: Asc)])
+  @@map("game_scores")
+}
