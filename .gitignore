@@ -13,6 +13,7 @@ client/.env
 dist/
 server/dist/
 client/dist/
+.netlify/
 
 # Uploaded player photos (keep folder with .gitkeep)
 server/uploads/*
